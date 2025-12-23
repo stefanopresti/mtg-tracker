@@ -24,6 +24,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Collection (full page view)
     Route::get('/collection', [CollectionController::class, 'index'])
         ->name('collection.index');
+    Route::post('/collection/cards', [CollectionController::class, 'store'])
+        ->name('collection.store');
 
     // Decks (full CRUD pages)
     Route::resource('decks', DeckController::class);
@@ -41,4 +43,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

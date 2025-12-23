@@ -1,34 +1,36 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\{
     CardController,
     CollectionController,
     DeckController,
     WishlistController,
 };
-use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes
+| API Routes - Public
 |--------------------------------------------------------------------------
-|
-| These routes are for AJAX calls from React components
-| They return JSON responses
-|
 */
 
-Route::middleware(['auth:sanctum'])->group(function () {
+// Card Search - Public (no authentication required)
+Route::prefix('cards')->group(function () {
+    Route::get('/search', [CardController::class, 'search'])
+        ->name('api.cards.search');
+    Route::get('/{scryfall_id}', [CardController::class, 'show'])
+        ->name('api.cards.show');
+    Route::get('/{scryfall_id}/printings', [CardController::class, 'printings'])
+        ->name('api.cards.printings');
+});
 
-    // Card Search & Details (public-ish, but authenticated)
-    Route::prefix('cards')->group(function () {
-        Route::get('/search', [CardController::class, 'search'])
-            ->name('api.cards.search');
-        Route::get('/{scryfall_id}', [CardController::class, 'show'])
-            ->name('api.cards.show');
-        Route::get('/{scryfall_id}/printings', [CardController::class, 'printings'])
-            ->name('api.cards.printings');
-    });
+/*
+|--------------------------------------------------------------------------
+| API Routes - Authenticated
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
 
     // Collection Management
     Route::prefix('collection')->group(function () {

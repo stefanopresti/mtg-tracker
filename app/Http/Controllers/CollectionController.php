@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\UserCard;
 use App\Services\CollectionService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -39,5 +40,32 @@ class CollectionController extends Controller
             'stats' => $stats,
             'filters' => $filters,
         ]);
+    }
+
+    /**
+     * Store a new card in collection
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'card_id' => 'required|exists:cards,id',
+            'quantity' => 'nullable|integer|min:1|max:999',
+            'condition' => 'nullable|in:' . implode(',', UserCard::CONDITIONS),
+            'foil' => 'boolean',
+            'language' => 'nullable|string|max:10',
+            'purchase_price' => 'nullable|numeric|min:0',
+            'purchase_date' => 'nullable|date',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        $this->collectionService->addCard(
+            $request->user(),
+            $validated['card_id'],
+            $validated
+        );
+
+        return redirect()
+            ->route('collection.index')
+            ->with('success', 'Card added to collection!');
     }
 }
